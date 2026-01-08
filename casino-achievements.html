@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Achievements - Crypto Casino</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #1a1d24;
+            color: #fff;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #2a2d35;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .player-stats {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #00ff88;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #808080;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .section-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .achievement-card {
+            background: linear-gradient(135deg, #242830 0%, #1e2127 100%);
+            border-radius: 16px;
+            padding: 24px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .achievement-card.unlocked {
+            border-color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        }
+
+        .achievement-card.legendary {
+            background: linear-gradient(135deg, #4a2860 0%, #2d1b3d 100%);
+            border-color: #a855f7;
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.4);
+        }
+
+        .achievement-card.epic {
+            background: linear-gradient(135deg, #1e3a5f 0%, #152840 100%);
+            border-color: #3b82f6;
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .achievement-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .achievement-badge {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .achievement-card.unlocked .achievement-badge {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            box-shadow: 0 4px 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .achievement-card.legendary .achievement-badge {
+            background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
+            box-shadow: 0 4px 20px rgba(168, 85, 247, 0.5);
+        }
+
+        .achievement-card.epic .achievement-badge {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.5);
+        }
+
+        .achievement-card:not(.unlocked) .achievement-badge {
+            opacity: 0.3;
+            filter: grayscale(100%);
+        }
+
+        .achievement-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .achievement-description {
+            font-size: 13px;
+            color: #a0a0a0;
+            text-align: center;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .achievement-rarity {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .rarity-common {
+            background: rgba(128, 128, 128, 0.2);
+            color: #b0b0b0;
+        }
+
+        .rarity-rare {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+        }
+
+        .rarity-epic {
+            background: rgba(168, 85, 247, 0.2);
+            color: #a855f7;
+        }
+
+        .rarity-legendary {
+            background: linear-gradient(90deg, #ffd700 0%, #ffed4e 100%);
+            color: #000;
+        }
+
+        .achievement-progress {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #808080;
+            margin-bottom: 6px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88 0%, #00cc6a 100%);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .unlocked-date {
+            font-size: 11px;
+            color: #00ff88;
+            text-align: center;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .locked-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            pointer-events: none;
+        }
+
+        .achievement-card.unlocked .locked-overlay {
+            display: none;
+        }
+
+        .lock-icon {
+            font-size: 32px;
+            opacity: 0.5;
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 16px;
+            animation: sparkle 2s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        .sparkle:nth-child(1) { top: 10px; right: 20px; animation-delay: 0s; }
+        .sparkle:nth-child(2) { top: 30px; right: 10px; animation-delay: 0.5s; }
+        .sparkle:nth-child(3) { bottom: 30px; left: 10px; animation-delay: 1s; }
+
+        .game-filter {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: #242830;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            background: #2a2d35;
+            border-color: #00ff88;
+        }
+
+        .filter-btn.active {
+            background: #00ff88;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏆 Player Achievements</h1>
+            <div class="player-stats">
+                <div class="stat">
+                    <div class="stat-value">27</div>
+                    <div class="stat-label">Unlocked</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">45</div>
+                    <div class="stat-label">Total</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">60%</div>
+                    <div class="stat-label">Completion</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="game-filter">
+            <button class="filter-btn active">All Games</button>
+            <button class="filter-btn">Coinflip</button>
+            <button class="filter-btn">Blackjack</button>
+            <button class="filter-btn">Plinko</button>
+            <button class="filter-btn">Dice</button>
+            <button class="filter-btn">Limbo</button>
+        </div>
+
+        <!-- Legendary Achievements -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">⭐</div>
+                <h2>Legendary Achievements</h2>
+            </div>
+            <div class="achievements-grid">
+                <div class="achievement-card legendary unlocked">
+                    <div class="sparkle">✨</div>
+                    <div class="sparkle">✨</div>
+                    <div class="sparkle">✨</div>
+                    <div class="achievement-badge">🎯</div>
+                    <div class="achievement-title">Perfect Streak</div>
+                    <div class="achievement-description">Hit 10 out of 10 coinflips in a row</div>
+                    <span class="achievement-rarity rarity-legendary">Legendary</span>
+                    <div class="unlocked-date">Unlocked: Dec 24, 2024</div>
+                </div>
+
+                <div class="achievement-card legendary unlocked">
+                    <div class="sparkle">✨</div>
+                    <div class="sparkle">✨</div>
+                    <div class="sparkle">✨</div>
+                    <div class="achievement-badge">💎</div>
+                    <div class="achievement-title">Max Multiplier</div>
+                    <div class="achievement-description">Hit the legendary 688x multiplier on Plinko</div>
+                    <span class="achievement-rarity rarity-legendary">Legendary</span>
+                    <div class="unlocked-date">Unlocked: Jan 3, 2025</div>
+                </div>
+
+                <div class="achievement-card legendary">
+                    <div class="achievement-badge">👑</div>
+                    <div class="achievement-title">Casino Royale</div>
+                    <div class="achievement-description">Win 1000 games across all casino games</div>
+                    <span class="achievement-rarity rarity-legendary">Legendary</span>
+                    <div class="achievement-progress">
+                        <div class="progress-text">847 / 1000</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 84.7%"></div>
+                        </div>
+                    </div>
+                    <div class="locked-overlay">
+                        <div class="lock-icon">🔒</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Blackjack Achievements -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">🃏</div>
+                <h2>Blackjack Achievements</h2>
+            </div>
+            <div class="achievements-grid">
+                <div class="achievement-card epic unlocked">
+                    <div class="achievement-badge">🎴</div>
+                    <div class="achievement-title">Century Club</div>
+                    <div class="achievement-description">Hit 100 natural blackjacks</div>
+                    <span class="achievement-rarity rarity-epic">Epic</span>
+                    <div class="unlocked-date">Unlocked: Jan 5, 2025</div>
+                </div>
+
+                <div class="achievement-card unlocked">
+                    <div class="achievement-badge">♠️</div>
+                    <div class="achievement-title">First Blackjack</div>
+                    <div class="achievement-description">Hit your first natural blackjack</div>
+                    <span class="achievement-rarity rarity-common">Common</span>
+                    <div class="unlocked-date">Unlocked: Nov 12, 2024</div>
+                </div>
+
+                <div class="achievement-card unlocked">
+                    <div class="achievement-badge">🔥</div>
+                    <div class="achievement-title">Hot Streak</div>
+                    <div class="achievement-description">Win 5 blackjack hands in a row</div>
+                    <span class="achievement-rarity rarity-rare">Rare</span>
+                    <div class="unlocked-date">Unlocked: Dec 8, 2024</div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="achievement-badge">🎯</div>
+                    <div class="achievement-title">Perfect Play</div>
+                    <div class="achievement-description">Win 10 consecutive hands without busting</div>
+                    <span class="achievement-rarity rarity-epic">Epic</span>
+                    <div class="achievement-progress">
+                        <div class="progress-text">7 / 10</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 70%"></div>
+                        </div>
+                    </div>
+                    <div class="locked-overlay">
+                        <div class="lock-icon">🔒</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Coinflip Achievements -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">🪙</div>
+                <h2>Coinflip Achievements</h2>
+            </div>
+            <div class="achievements-grid">
+                <div class="achievement-card unlocked">
+                    <div class="achievement-badge">🪙</div>
+                    <div class="achievement-title">First Flip</div>
+                    <div class="achievement-description">Win your first coinflip</div>
+                    <span class="achievement-rarity rarity-common">Common</span>
+                    <div class="unlocked-date">Unlocked: Nov 10, 2024</div>
+                </div>
+
+                <div class="achievement-card unlocked">
+                    <div class="achievement-badge">💰</div>
+                    <div class="achievement-title">Lucky Seven</div>
+                    <div class="achievement-description">Win 7 coinflips in a row</div>
+                    <span class="achievement-rarity rarity-rare">Rare</span>
+                    <div class="unlocked-date">Unlocked: Dec 15, 2024</div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="achievement-badge">🎲</div>
+                    <div class="achievement-title">High Roller</div>
+                    <div class="achievement-description">Win 5 consecutive flips with bets over 100 coins</div>
+                    <span class="achievement-rarity rarity-epic">Epic</span>
+                    <div class="achievement-progress">
+                        <div class="progress-text">3 / 5</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    <div class="locked-overlay">
+                        <div class="lock-icon">🔒</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Plinko Achievements -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">📍</div>
+                <h2>Plinko Achievements</h2>
+            </div>
+            <div class="achievements-grid">
+                <div class="achievement-card unlocked">
+                    <div class="achievement-badge">🎱</div>
+                    <div class="achievement-title">First Drop</div>
+                    <div class="achievement-description">Play your first Plinko game</div>
+                    <span class="achievement-rarity rarity-common">Common</span>
+                    <div class="unlocked-date">Unlocked: Nov 15, 2024</div>
+                </div>
+
+                <div class="achievement-card unlocked">
+                    <div class="achievement-badge">🎯</div>
+                    <div class="achievement-title">Big Win</div>
+                    <div class="achievement-description">Hit a 100x multiplier or higher</div>
+                    <span class="achievement-rarity rarity-rare">Rare</span>
+                    <div class="unlocked-date">Unlocked: Dec 20, 2024</div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="achievement-badge">🌟</div>
+                    <div class="achievement-title">Mega Drop</div>
+                    <div class="achievement-description">Hit a 350x multiplier</div>
+                    <span class="achievement-rarity rarity-epic">Epic</span>
+                    <div class="achievement-progress">
+                        <div class="progress-text">Best: 247x</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 70.5%"></div>
+                        </div>
+                    </div>
+                    <div class="locked-overlay">
+                        <div class="lock-icon">🔒</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dice Achievements -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">🎲</div>
+                <h2>Dice Achievements</h2>
+            </div>
+            <div class="achievements-grid">
+                <div class="achievement-card unlocked">
+                    <div class="achievement-badge">🎲</div>
+                    <div class="achievement-title">First Roll</div>
+                    <div class="achievement-description">Win your first dice game</div>
+                    <span class="achievement-rarity rarity-common">Common</span>
+                    <div class="unlocked-date">Unlocked: Nov 18, 2024</div>
+                </div>
+
+                <div class="achievement-card unlocked">
+                    <div class="achievement-badge">🔮</div>
+                    <div class="achievement-title">Edge Master</div>
+                    <div class="achievement-description">Win 3 times with a 98%+ roll target</div>
+                    <span class="achievement-rarity rarity-rare">Rare</span>
+                    <div class="unlocked-date">Unlocked: Dec 28, 2024</div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="achievement-badge">💫</div>
+                    <div class="achievement-title">Risk Taker</div>
+                    <div class="achievement-description">Win 5 times with less than 5% win chance</div>
+                    <span class="achievement-rarity rarity-epic">Epic</span>
+                    <div class="achievement-progress">
+                        <div class="progress-text">2 / 5</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 40%"></div>
+                        </div>
+                    </div>
+                    <div class="locked-overlay">
+                        <div class="lock-icon">🔒</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Limbo Achievements -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">📈</div>
+                <h2>Limbo Achievements</h2>
+            </div>
+            <div class="achievements-grid">
+                <div class="achievement-card unlocked">
+                    <div class="achievement-badge">🚀</div>
+                    <div class="achievement-title">Sky High</div>
+                    <div class="achievement-description">Reach a 10x multiplier in Limbo</div>
+                    <span class="achievement-rarity rarity-common">Common</span>
+                    <div class="unlocked-date">Unlocked: Dec 1, 2024</div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="achievement-badge">🌙</div>
+                    <div class="achievement-title">To The Moon</div>
+                    <div class="achievement-description">Reach a 100x multiplier in Limbo</div>
+                    <span class="achievement-rarity rarity-rare">Rare</span>
+                    <div class="achievement-progress">
+                        <div class="progress-text">Best: 67.3x</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 67.3%"></div>
+                        </div>
+                    </div>
+                    <div class="locked-overlay">
+                        <div class="lock-icon">🔒</div>
+                    </div>
+                </div>
+
+                <div class="achievement-card">
+                    <div class="achievement-badge">🌌</div>
+                    <div class="achievement-title">Beyond Infinity</div>
+                    <div class="achievement-description">Reach a 1000x multiplier in Limbo</div>
+                    <span class="achievement-rarity rarity-legendary">Legendary</span>
+                    <div class="achievement-progress">
+                        <div class="progress-text">Best: 67.3x</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 6.73%"></div>
+                        </div>
+                    </div>
+                    <div class="locked-overlay">
+                        <div class="lock-icon">🔒</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple filter functionality
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
